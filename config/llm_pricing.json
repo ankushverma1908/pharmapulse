@@ -1,0 +1,10 @@
+{
+  "_note": "USD per 1M tokens, PAID-tier Standard rates, from https://ai.google.dev/gemini-api/docs/pricing (page said 'Last updated 2026-06-02'; read on 2026-11-22). VERIFY in Google AI Studio before every run and edit here. Free tier = $0 but content may be used to improve Google products.",
+  "models": {
+    "gemini-3.1-flash-lite": {"input_per_m": 0.25, "output_per_m": 1.50},
+    "gemini-3.5-flash":      {"input_per_m": 1.50, "output_per_m": 9.00},
+    "gemini-3-flash-preview": {"input_per_m": 0.50, "output_per_m": 3.00},
+    "gemini-2.5-flash-lite": {"input_per_m": 0.10, "output_per_m": 0.40},
+    "gemini-2.5-flash":      {"input_per_m": 0.30, "output_per_m": 2.50}
+  }
+}

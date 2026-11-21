@@ -1,0 +1,2 @@
+utc_time,model,prompt,records,valid_json,errors,cached,prompt_tokens,output_tokens,thinking_tokens,list_cost_usd,list_cost_per_1000_usd,seconds
+2026-11-21T22:56:56+00:00,gemini-3.1-flash-lite,v1,50,49,1,0,23041,1716,0,0.00833,0.1667,134

@@ -15,6 +15,7 @@ SQL_DIR = ROOT / "sql"
 BASE_URL = "https://api.fda.gov"
 API_KEY = os.getenv("OPENFDA_API_KEY", "")
 DATABASE_URL = os.getenv("DATABASE_URL", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 
 # Verify current limits on https://open.fda.gov/apis/authentication/ before heavy use.
 # Reported limits (third-party summary, re-check): 240 requests/min; 1,000/day per IP

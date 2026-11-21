@@ -8,3 +8,4 @@ data/cache/
 *.parquet
 *.duckdb
 .streamlit/secrets.toml
+data/work/
