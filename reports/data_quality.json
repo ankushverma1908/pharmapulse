@@ -1,0 +1,44 @@
+{
+  "enforcement": {
+    "records": 18166,
+    "issues": [
+      "low openfda.generic_name coverage: drug names will be partly parsed from product_description"
+    ],
+    "duplicate_recall_numbers": 0,
+    "missing_reason_pct": 0.0,
+    "missing_firm_pct": 0.0,
+    "invalid_classification": {
+      "Not Yet Classified": 2
+    },
+    "openfda_generic_name_coverage_pct": 18.0,
+    "report_date_min": "20120620",
+    "report_date_max": "20261111",
+    "bad_report_dates": 0
+  },
+  "shortages": {
+    "records": 1581,
+    "issues": [],
+    "field_fill_pct": {
+      "availability": 70.6,
+      "change_date": 4.0,
+      "company_name": 100.0,
+      "contact_info": 100.0,
+      "discontinued_date": 25.7,
+      "dosage_form": 99.4,
+      "generic_name": 100.0,
+      "initial_posting_date": 100.0,
+      "openfda": 90.7,
+      "package_ndc": 100.0,
+      "presentation": 100.0,
+      "related_info": 67.6,
+      "related_info_link": 2.2,
+      "resolved_note": 3.7,
+      "shortage_reason": 28.2,
+      "status": 100.0,
+      "therapeutic_category": 100.0,
+      "update_date": 100.0,
+      "update_type": 100.0
+    },
+    "generic_name_coverage_pct": 100.0
+  }
+}

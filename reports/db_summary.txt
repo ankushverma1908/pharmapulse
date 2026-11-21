@@ -1,0 +1,87 @@
+== Row counts
+table_name                rows 
+------------------------  -----
+dim_drug                  10385
+dim_manufacturer          1538 
+fact_recall               18166
+fact_shortage (episodes)  319  
+fact_adverse_event_agg    4904 
+
+== Recalls by classification
+classification      recalls  pct 
+------------------  -------  ----
+Class II            14688    80.9
+Class I             1753     9.6 
+Class III           1723     9.5 
+Not Yet Classified  2        0.0 
+
+== Recalls by drug-name source (official vs guessed)
+drug_name_source  recalls  pct 
+----------------  -------  ----
+parsed            14891    82.0
+openfda           3275     18.0
+
+== dim_drug by name source
+name_source  distinct_drug_names
+-----------  -------------------
+parsed       9342               
+openfda      1043               
+
+== Drug names that appear in BOTH recalls and shortages
+drugs_with_shortage  of_those_with_a_recall
+-------------------  ----------------------
+244                  156                   
+
+== 15 most frequent GUESSED drug names (check for junk)
+drug_name_clean                                                      recalls
+-------------------------------------------------------------------  -------
+hcg                                                                  69     
+cardioplegia                                                         59     
+fentanyl                                                             50     
+neonatal tpn starter bag                                             50     
+testosterone                                                         46     
+methylcobalamin                                                      43     
+sodium chloride                                                      42     
+estradiol                                                            42     
+losartan potassium                                                   41     
+tri mix                                                              40     
+fentanyl citrate and bupivacaine hydrochloride preservative free in  40     
+fentanyl citrate                                                     37     
+phenylephrine hydrochloride                                          37     
+valsartan                                                            34     
+lidocaine hydrochloride                                              33     
+
+== Shortage episodes by status
+status              episodes  avg_records_per_episode
+------------------  --------  -----------------------
+To Be Discontinued  171       2.4                    
+Current             140       8.0                    
+Resolved            8         7.4                    
+
+== Shortage episode duration in days (resolved vs still open)
+kind             episodes  avg_days  median_days  max_days
+---------------  --------  --------  -----------  --------
+open (to today)  311       1091      314.0        5439    
+resolved         8         1888      1585.0       3213    
+
+== Recalls per classification year (last 8 years)
+year  recalls
+----  -------
+2026  787    
+2025  755    
+2024  625    
+2023  1298   
+2022  1319   
+2021  1038   
+2020  1039   
+2019  2163   
+
+== Recalls with no classification date
+recalls_without_classification_date
+-----------------------------------
+2                                  
+
+== Manufacturers by number of recalls
+with_1_plus  with_5_plus  with_20_plus
+-----------  -----------  ------------
+1482         514          196         
