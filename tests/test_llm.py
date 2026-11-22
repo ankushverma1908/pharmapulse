@@ -112,3 +112,11 @@ def test_pricing_file_loads_and_is_sane():
     p = load_pricing()
     assert "gemini-3.1-flash-lite" in p
     assert all(v["output_per_m"] >= v["input_per_m"] > 0 for v in p.values())
+
+
+def test_gave_up_message_names_the_last_problem(tmp_path):
+    c = GeminiClient("K", cache_path=tmp_path / "c.sqlite", session=Sess([Resp(503)] * 2), min_interval=0,
+                     max_retries=2, sleep=lambda s: None)
+    with pytest.raises(GeminiError) as exc:
+        c.generate("m", "s", "u")
+    assert "HTTP 503" in str(exc.value)

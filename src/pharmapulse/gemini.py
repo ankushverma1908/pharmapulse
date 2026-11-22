@@ -78,6 +78,7 @@ class GeminiClient:
         url = ENDPOINT.format(model=model)
         headers = {"x-goog-api-key": self._key, "Content-Type": "application/json"}
 
+        last_problem = "unknown"
         for attempt in range(self.max_retries):
             wait = self.min_interval - (time.monotonic() - self._last)
             if wait > 0:
@@ -86,10 +87,12 @@ class GeminiClient:
             self.calls_made += 1
             try:
                 resp = self.session.post(url, headers=headers, json=body, timeout=60)
-            except requests.RequestException:
+            except requests.RequestException as exc:
+                last_problem = type(exc).__name__
                 self._sleep(min(2 ** attempt, 60))
                 continue
             if resp.status_code in RETRY_STATUS:
+                last_problem = f"HTTP {resp.status_code}: {resp.text[:120]}"
                 try:
                     delay = float(resp.headers.get("Retry-After"))
                 except (TypeError, ValueError):
@@ -111,4 +114,4 @@ class GeminiClient:
                             (k, res.text, res.prompt_tokens, res.output_tokens, res.thinking_tokens))
             self.db.commit()
             return res
-        raise GeminiError(f"gave up after {self.max_retries} attempts")
+        raise GeminiError(f"gave up after {self.max_retries} attempts; last problem: {last_problem}")
