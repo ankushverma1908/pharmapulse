@@ -69,7 +69,11 @@ FEWSHOT = [
      {"reason_category": "other", "active_ingredient": None, "confidence": "low"}),
 ]
 
-PROMPT_VERSIONS = {"v1": SYSTEM_V1, "v2": None}   # v2 = v1 + few-shot examples (built below)
+CGMP_RULE = """
+
+Extra rule: if the reason starts with "cGMP Deviations:" followed by a SPECIFIC cause, classify by that specific cause (for example an NDMA impurity -> contamination, temperature abuse -> other). Use manufacturing_process only when the notice gives just the generic cGMP statement."""
+
+PROMPT_VERSIONS = {"v1": SYSTEM_V1, "v2": None}   # v2 = v1 + cGMP tie-break rule + few-shot examples (built below)
 
 
 def build_system(version: str) -> str:
@@ -78,7 +82,7 @@ def build_system(version: str) -> str:
     if version == "v2":
         shots = "\n\nExamples (synthetic):\n" + "\n".join(
             f"Product: {p}\nReason: {r}\nOutput: {json.dumps(o)}\n" for p, r, o in FEWSHOT)
-        return SYSTEM_V1 + shots
+        return SYSTEM_V1 + CGMP_RULE + shots
     raise ValueError(f"unknown prompt version: {version}")
 
 

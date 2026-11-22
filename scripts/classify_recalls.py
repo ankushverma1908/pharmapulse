@@ -71,7 +71,7 @@ def main():
     client = GeminiClient(config.GEMINI_API_KEY)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / f"llm_{args.model}_{args.prompt}.jsonl"
+    out_path = out_dir / f"llm_{Path(args.input).stem}__{args.model}__{args.prompt}.jsonl"
     totals = {"pt": 0, "ot": 0, "tt": 0, "cached": 0, "errors": 0, "ok": 0}
     spent, t0 = 0.0, time.time()
     with out_path.open("w", encoding="utf-8") as fh:
@@ -82,6 +82,8 @@ def main():
                                       thinking_level=args.thinking_level)
                 totals["pt"] += res.prompt_tokens; totals["ot"] += res.output_tokens; totals["tt"] += res.thinking_tokens
                 totals["cached"] += res.cached
+                rec.update(prompt_tokens=res.prompt_tokens, output_tokens=res.output_tokens,
+                           thinking_tokens=res.thinking_tokens, cached=res.cached)
                 if not res.cached:
                     spent += list_cost(pricing, args.model, res.prompt_tokens, res.output_tokens, res.thinking_tokens)
                 try:
