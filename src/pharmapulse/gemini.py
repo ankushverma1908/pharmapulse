@@ -43,12 +43,13 @@ def list_cost(pricing: dict, model: str, prompt_tokens: int, output_tokens: int,
 
 class GeminiClient:
     def __init__(self, api_key: str, cache_path: Path | None = None, session=None,
-                 min_interval: float = 0.5, max_retries: int = 6, sleep=time.sleep):
+                 min_interval: float = 0.5, max_retries: int = 6, sleep=time.sleep, log=print):
         if not api_key:
             raise GeminiError("GEMINI_API_KEY is empty. Set it in .env.")
         self._key = api_key
         self.session = session or requests.Session()
         self.min_interval, self.max_retries, self._sleep = min_interval, max_retries, sleep
+        self._log = log
         self._last = 0.0
         self.calls_made = 0
         cache_path = Path(cache_path or (config.CACHE_DIR / "llm_cache.sqlite"))
@@ -89,7 +90,9 @@ class GeminiClient:
                 resp = self.session.post(url, headers=headers, json=body, timeout=60)
             except requests.RequestException as exc:
                 last_problem = type(exc).__name__
-                self._sleep(min(2 ** attempt, 60))
+                delay = min(2 ** attempt, 60)
+                self._log(f"  connection problem ({last_problem}); waiting {delay}s (attempt {attempt + 1}/{self.max_retries})")
+                self._sleep(delay)
                 continue
             if resp.status_code in RETRY_STATUS:
                 last_problem = f"HTTP {resp.status_code}: {resp.text[:120]}"
@@ -97,6 +100,7 @@ class GeminiClient:
                     delay = float(resp.headers.get("Retry-After"))
                 except (TypeError, ValueError):
                     delay = min(2 ** attempt, 60)
+                self._log(f"  API said {last_problem[:110]!r}; waiting {delay:.0f}s (attempt {attempt + 1}/{self.max_retries})")
                 self._sleep(delay)
                 continue
             if resp.status_code != 200:

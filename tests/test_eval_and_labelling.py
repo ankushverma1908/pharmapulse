@@ -2,8 +2,8 @@ import math
 
 import pytest
 
-from pharmapulse.evaluation import (confusion, ingredient_match, macro_f1, normalise_ingredient, per_class,
-                                    read_labels, sign_test, wilson)
+from pharmapulse.evaluation import (confusion, ingredient_match, labelled_ingredient_ids, macro_f1,
+                                    normalise_ingredient, per_class, read_labels, sign_test, wilson)
 from pharmapulse.labelling import TARGET_QUOTAS, build_xlsx, keyword_group, select_records
 from pharmapulse.llm_schema import CATEGORIES, build_system
 
@@ -95,3 +95,10 @@ def test_label_sheet_roundtrip_and_validation(tmp_path):
 def test_v2_prompt_contains_pre_declared_tiebreak():
     assert "specific cause" in build_system("v2") and "specific cause" not in build_system("v1")
     assert not math.isnan(len(build_system("v2")))
+
+
+def test_blank_ingredient_is_not_labelled_but_none_is():
+    import pandas as pd
+    df = pd.DataFrame({"my_active_ingredient": [None, "  ", "none", "metformin"]},
+                      index=["a", "b", "c", "d"])
+    assert labelled_ingredient_ids(df, ["a", "b", "c", "d"]) == ["c", "d"]

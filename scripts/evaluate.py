@@ -12,8 +12,8 @@ import re
 from pathlib import Path
 
 from pharmapulse import config
-from pharmapulse.evaluation import (confusion, ingredient_match, macro_f1, per_class, read_labels, sign_test,
-                                    wilson)
+from pharmapulse.evaluation import (confusion, ingredient_match, labelled_ingredient_ids, macro_f1, per_class,
+                                    read_labels, sign_test, wilson)
 from pharmapulse.gemini import list_cost, load_pricing
 from pharmapulse.llm_schema import CATEGORIES
 
@@ -68,8 +68,9 @@ def main():
         k_r = sum(correct[i] for i in random_ids)
         lo, hi = wilson(k_r, len(random_ids))
         pc = per_class(y_true, y_pred)
+        ing_ids = labelled_ingredient_ids(labels, ids)
         ing_ok = sum(ingredient_match(res.get(i, {}).get("active_ingredient"), labels.loc[i, "my_active_ingredient"])
-                     for i in ids)
+                     for i in ing_ids)
         in_tok = sum(res.get(i, {}).get("prompt_tokens", 0) for i in ids)
         out_tok = sum(res.get(i, {}).get("output_tokens", 0) + res.get(i, {}).get("thinking_tokens", 0) for i in ids)
         cost_1000 = 1000 * list_cost(pricing, m["model"], in_tok, out_tok) / len(ids) if in_tok else None
@@ -90,7 +91,9 @@ def main():
                f"- Accuracy, all records (over-represents hard cases, do not quote as overall): "
                f"{sum(correct.values())}/{len(ids)} = {pct(sum(correct.values()) / len(ids))}",
                f"- Macro-F1 (classes with support): {pct(macro_f1(pc))}",
-               f"- Active ingredient exact match (after normalisation): {ing_ok}/{len(ids)} = {pct(ing_ok / len(ids))}",
+               "- Active ingredient exact match (after normalisation), on the records where column E was filled: "
+               + (f"{ing_ok}/{len(ing_ids)} = {pct(ing_ok / len(ing_ids))}" if ing_ids
+                  else "n/a (column E was not filled, so ingredient extraction was NOT evaluated)"),
                f"- List-price cost per 1,000 records: " + ("n/a (tokens not logged)" if cost_1000 is None else f"${cost_1000:.3f}"),
                "- Accuracy by stated confidence: " + (", ".join(f"{c}: {a}/{n}" for c, (a, n) in sorted(by_conf.items())) or "n/a"),
                "\n| class | support | predicted | precision | recall | F1 |", "|---|---|---|---|---|---|"]
@@ -106,7 +109,8 @@ def main():
             for i in ids:
                 r = res.get(i, {})
                 wrong_cat = not correct[i]
-                wrong_ing = not ingredient_match(r.get("active_ingredient"), labels.loc[i, "my_active_ingredient"])
+                wrong_ing = i in ing_ids and not ingredient_match(
+                    r.get("active_ingredient"), labels.loc[i, "my_active_ingredient"])
                 if wrong_cat or wrong_ing:
                     w.writerow([i, draw.get(i), labels.loc[i, "my_reason_category"], r.get("reason_category", "(invalid)"),
                                 r.get("confidence"), labels.loc[i, "my_active_ingredient"], r.get("active_ingredient"),

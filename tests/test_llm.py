@@ -120,3 +120,11 @@ def test_gave_up_message_names_the_last_problem(tmp_path):
     with pytest.raises(GeminiError) as exc:
         c.generate("m", "s", "u")
     assert "HTTP 503" in str(exc.value)
+
+
+def test_retry_messages_are_logged_so_a_stall_is_visible(tmp_path):
+    msgs = []
+    c = GeminiClient("K", cache_path=tmp_path / "c.sqlite", session=Sess([Resp(429), Resp(200, ok_body(GOOD))]),
+                     min_interval=0, sleep=lambda s: None, log=msgs.append)
+    c.generate("m", "s", "u")
+    assert len(msgs) == 1 and "429" in msgs[0] and "attempt 1" in msgs[0]

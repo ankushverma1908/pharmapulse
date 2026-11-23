@@ -84,3 +84,14 @@ def read_labels(path) -> pd.DataFrame:
         raise ValueError(f"{len(bad)} rows have a missing or invalid category, e.g. {bad['recall_number'].head(3).tolist()}. "
                          "Fill every row of column D using the dropdown.")
     return df
+
+
+def labelled_ingredient_ids(labels: pd.DataFrame, ids: list[str]) -> list[str]:
+    """Rows where the labeller typed something in my_active_ingredient. Blank = NOT labelled (left out);
+    to say 'no drug' the labeller must type 'none'."""
+    out = []
+    for i in ids:
+        v = labels.loc[i, "my_active_ingredient"]
+        if isinstance(v, str) and v.strip() != "":
+            out.append(i)
+    return out
