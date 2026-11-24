@@ -72,7 +72,8 @@ def main():
     if args.model not in pricing:
         raise SystemExit(f"{args.model} not in config/llm_pricing.json; add its price first.")
     system = build_system(args.prompt)
-    estimate(rows, system, pricing, list(pricing), args.assume_out, args.assume_think)
+    estimate(rows, system, pricing, [m for m, v in pricing.items() if v.get("available", True)],
+             args.assume_out, args.assume_think)
     if args.estimate_only:
         return
     if not args.yes:

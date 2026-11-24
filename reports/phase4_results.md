@@ -9,7 +9,7 @@ Labelled records: 100 (60 random, 40 targeted) before any paired filtering. Grou
 - Accuracy, random records: 54/60 = 90.0% (95% CI 79.9% to 95.3%)
 - Accuracy, all records (over-represents hard cases, do not quote as overall): 79/100 = 79.0%
 - Macro-F1 (classes with support): 76.7%
-- Active ingredient exact match (after normalisation), on the records where column E was filled: 71/100 = 71.0%
+- Active ingredient extraction: NOT REPORTED (column E labels are unverified; use --include-ingredients only if you typed every entry yourself)
 - List-price cost per 1,000 records: $0.176
 - Accuracy by stated confidence: high: 79/100
 
@@ -41,7 +41,7 @@ other                              7          1                    6            
 - Accuracy, random records: 55/60 = 91.7% (95% CI 81.9% to 96.4%)
 - Accuracy, all records (over-represents hard cases, do not quote as overall): 83/100 = 83.0%
 - Macro-F1 (classes with support): 83.1%
-- Active ingredient exact match (after normalisation), on the records where column E was filled: 71/100 = 71.0%
+- Active ingredient extraction: NOT REPORTED (column E labels are unverified; use --include-ingredients only if you typed every entry yourself)
 - List-price cost per 1,000 records: $0.283
 - Accuracy by stated confidence: high: 83/100
 

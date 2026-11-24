@@ -28,6 +28,8 @@ def main():
     ap.add_argument("--key", default="data/work/label_pool_key.csv")
     ap.add_argument("--pool", default="data/work/label_pool_100.csv")
     ap.add_argument("--results", nargs="+", required=True, help="jsonl files from classify_recalls.py (globs ok)")
+    ap.add_argument("--include-ingredients", action="store_true",
+                    help="report active-ingredient accuracy (ONLY if you typed every column-E entry yourself)")
     ap.add_argument("--paired-only", action="store_true",
                     help="score only records where EVERY results file has a valid answer (use when a run is incomplete)")
     args = ap.parse_args()
@@ -83,7 +85,7 @@ def main():
         k_r = sum(correct[i] for i in random_ids)
         lo, hi = wilson(k_r, len(random_ids))
         pc = per_class(y_true, y_pred)
-        ing_ids = labelled_ingredient_ids(labels, ids)
+        ing_ids = labelled_ingredient_ids(labels, ids) if args.include_ingredients else []
         ing_ok = sum(ingredient_match(res.get(i, {}).get("active_ingredient"), labels.loc[i, "my_active_ingredient"])
                      for i in ing_ids)
         in_tok = sum(res.get(i, {}).get("prompt_tokens", 0) for i in ids)
@@ -106,9 +108,11 @@ def main():
                f"- Accuracy, all records (over-represents hard cases, do not quote as overall): "
                f"{sum(correct.values())}/{len(ids)} = {pct(sum(correct.values()) / len(ids))}",
                f"- Macro-F1 (classes with support): {pct(macro_f1(pc))}",
-               "- Active ingredient exact match (after normalisation), on the records where column E was filled: "
-               + (f"{ing_ok}/{len(ing_ids)} = {pct(ing_ok / len(ing_ids))}" if ing_ids
-                  else "n/a (column E was not filled, so ingredient extraction was NOT evaluated)"),
+               "- Active ingredient extraction: " + (
+                   "NOT REPORTED (column E labels are unverified; use --include-ingredients only if you typed every entry yourself)"
+                   if not args.include_ingredients else
+                   (f"exact match {ing_ok}/{len(ing_ids)} = {pct(ing_ok / len(ing_ids))} on records where column E was filled"
+                    if ing_ids else "n/a (column E was not filled)")),
                f"- List-price cost per 1,000 records: " + ("n/a (tokens not logged)" if cost_1000 is None else f"${cost_1000:.3f}"),
                "- Accuracy by stated confidence: " + (", ".join(f"{c}: {a}/{n}" for c, (a, n) in sorted(by_conf.items())) or "n/a"),
                "\n| class | support | predicted | precision | recall | F1 |", "|---|---|---|---|---|---|"]

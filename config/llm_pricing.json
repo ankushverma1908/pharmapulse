@@ -1,10 +1,15 @@
 {
-  "_note": "USD per 1M tokens, PAID-tier Standard rates, from https://ai.google.dev/gemini-api/docs/pricing (page said 'Last updated 2026-06-02'; read on 2026-11-22). VERIFY in Google AI Studio before every run and edit here. Free tier = $0 but content may be used to improve Google products.",
+  "_note": "USD per 1M tokens, PAID-tier Standard rates from https://ai.google.dev/gemini-api/docs/pricing (page said 'Last updated 2026-06-02'; read 2026-11-22). VERIFY in Google AI Studio before every run and edit here. 'available': false hides a model from cost estimates. Free tier = $0 but content may be used to improve Google products.",
   "models": {
-    "gemini-3.1-flash-lite": {"input_per_m": 0.25, "output_per_m": 1.50},
-    "gemini-3.5-flash":      {"input_per_m": 1.50, "output_per_m": 9.00},
-    "gemini-3-flash-preview": {"input_per_m": 0.50, "output_per_m": 3.00},
-    "gemini-2.5-flash-lite": {"input_per_m": 0.10, "output_per_m": 0.40},
-    "gemini-2.5-flash":      {"input_per_m": 0.30, "output_per_m": 2.50}
+    "gemini-3.1-flash-lite": {"input_per_m": 0.25, "output_per_m": 1.50, "available": true,
+      "note": "Used for all Phase 3-4 runs. Free tier on this key: 500 requests/day, 15 requests/minute."},
+    "gemini-3-flash-preview": {"input_per_m": 0.50, "output_per_m": 3.00, "available": true,
+      "note": "Preview model: name, limits and price may change. Not used so far."},
+    "gemini-3.5-flash": {"input_per_m": 1.50, "output_per_m": 9.00, "available": false,
+      "note": "Google's rate-limit page lists this as Gemini 3.6 Flash; free tier allowed only 20 requests/day. Price here is UNVERIFIED. Not used."},
+    "gemini-2.5-flash-lite": {"input_per_m": 0.10, "output_per_m": 0.40, "available": false,
+      "note": "Returned HTTP 404 on this key (2026-11-24). Not used."},
+    "gemini-2.5-flash": {"input_per_m": 0.30, "output_per_m": 2.50, "available": false,
+      "note": "Returned HTTP 404 on this key (2026-11-24). Not used."}
   }
 }
