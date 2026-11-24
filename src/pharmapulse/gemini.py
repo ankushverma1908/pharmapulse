@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 import time
 from dataclasses import dataclass
@@ -19,6 +20,10 @@ RETRY_STATUS = {429, 500, 502, 503, 504}
 
 class GeminiError(RuntimeError):
     pass
+
+
+class GeminiQuotaError(GeminiError):
+    """Daily free-tier quota is used up: retrying is pointless (and wastes requests)."""
 
 
 @dataclass
@@ -94,6 +99,10 @@ class GeminiClient:
                 self._log(f"  connection problem ({last_problem}); waiting {delay}s (attempt {attempt + 1}/{self.max_retries})")
                 self._sleep(delay)
                 continue
+            if resp.status_code == 429 and "PerDay" in resp.text:
+                m = re.search(r"retry in ([0-9hms.]+)", resp.text)
+                when = m.group(1).rstrip(".") if m else "unknown"
+                raise GeminiQuotaError(f"daily free-tier quota used up; the API says it resets in about {when}")
             if resp.status_code in RETRY_STATUS:
                 last_problem = f"HTTP {resp.status_code}: {resp.text[:120]}"
                 try:

@@ -3,7 +3,7 @@ import json
 import pytest
 import requests
 
-from pharmapulse.gemini import GeminiClient, GeminiError, list_cost, load_pricing
+from pharmapulse.gemini import GeminiClient, GeminiError, GeminiQuotaError, list_cost, load_pricing
 from pharmapulse.llm_schema import MAX_REASON_CHARS, build_system, build_user, parse_response
 
 
@@ -128,3 +128,17 @@ def test_retry_messages_are_logged_so_a_stall_is_visible(tmp_path):
                      min_interval=0, sleep=lambda s: None, log=msgs.append)
     c.generate("m", "s", "u")
     assert len(msgs) == 1 and "429" in msgs[0] and "attempt 1" in msgs[0]
+
+
+def test_daily_quota_429_stops_immediately_without_retrying(tmp_path):
+    body = Resp(429)
+    body.text = 'Quota exceeded ... GenerateRequestsPerDayPerProjectPerModel-FreeTier ... Please retry in 3h58m59.3s.'
+    c = client(tmp_path, [body, Resp(200, ok_body(GOOD))])
+    with pytest.raises(GeminiQuotaError) as exc:
+        c.generate("m", "s", "u")
+    assert c.calls_made == 1 and "3h58m59.3s" in str(exc.value)
+
+
+def test_per_minute_429_is_still_retried(tmp_path):
+    c = client(tmp_path, [Resp(429), Resp(200, ok_body(GOOD))])
+    assert c.generate("m", "s", "u").text == GOOD and c.calls_made == 2

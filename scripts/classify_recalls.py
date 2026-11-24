@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from pharmapulse import config
-from pharmapulse.gemini import GeminiClient, GeminiError, list_cost, load_pricing
+from pharmapulse.gemini import GeminiClient, GeminiError, GeminiQuotaError, list_cost, load_pricing
 from pharmapulse.llm_schema import build_system, build_user, parse_response
 
 FULL_RUN_RECORDS = 18166   # recalls in the database (from your run)
@@ -51,14 +51,16 @@ def main():
     ap.add_argument("--assume-think", type=int, default=0, help="assumed thinking tokens per record (estimate only)")
     ap.add_argument("--thinking-level", default=None, help="optional, passed to the API if set (e.g. low)")
     ap.add_argument("--out-dir", default="data/work")
-    ap.add_argument("--min-interval", type=float, default=0.5, help="seconds between API calls")
-    ap.add_argument("--passes", type=int, default=12, help="max rounds; each round retries only the records still missing")
+    ap.add_argument("--min-interval", type=float, default=5.0,
+                    help="seconds between API calls (5 keeps you under a 15-requests-per-minute free-tier limit)")
+    ap.add_argument("--passes", type=int, default=40, help="max rounds; each round retries only the records still missing")
     ap.add_argument("--cooldown", type=int, default=180,
                     help="seconds to wait after a round; grows 1.5x for each round in a row with no progress (max 15 min)")
     ap.add_argument("--max-stalled-rounds", type=int, default=6,
                     help="give up after this many rounds in a row with no progress")
-    ap.add_argument("--attempts", type=int, default=3, help="tries per record per round")
-    ap.add_argument("--round-abort-after", type=int, default=5,
+    ap.add_argument("--attempts", type=int, default=2,
+                    help="tries per record per round (every try, even a failed one, counts against a daily quota)")
+    ap.add_argument("--round-abort-after", type=int, default=3,
                     help="end a round early after this many records in a row fail (they are retried next round)")
     args = ap.parse_args()
 
@@ -92,6 +94,11 @@ def main():
         try:
             res = client.generate(args.model, system, build_user(r["product_description"], r["reason_for_recall"]),
                                   thinking_level=args.thinking_level)
+        except GeminiQuotaError as exc:
+            state["stop"] = True
+            state["quota_msg"] = str(exc)
+            rec.update(error=str(exc)[:300])
+            return rec
         except GeminiError as exc:
             rec.update(error=str(exc)[:300])
             return rec
@@ -121,6 +128,11 @@ def main():
                     streak += 1
                 else:
                     streak = 0
+                if state.get("quota_msg"):
+                    print(f"STOPPED: {state['quota_msg']}. Answers received are cached. Run the same command again after "
+                          "that time; records already answered are free.")
+                    still += pending[idx + 1:]
+                    break
                 if state["spent"] > args.max_cost_usd:
                     print(f"STOPPED: list cost ${state['spent']:.4f} passed --max-cost-usd {args.max_cost_usd}")
                     state["stop"] = True
