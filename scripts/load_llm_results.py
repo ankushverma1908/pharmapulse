@@ -21,7 +21,19 @@ def main():
     ap.add_argument("--input", required=True)
     args = ap.parse_args()
     rows = [json.loads(l) for l in open(args.input, encoding="utf-8") if l.strip()]
-    valid = [r for r in rows if "error" not in r and "reason_category" in r]
+    good = [r for r in rows if "error" not in r and "reason_category" in r]
+    valid = [r for r in good if r.get("recall_number")]
+    no_id = len(good) - len(valid)
+    if no_id:
+        print(f"WARNING: {no_id} valid answer(s) have no recall_number and were skipped (see diagnose command).")
+    seen, uniq = set(), []
+    for r in valid:                                   # keep the first answer per recall_number
+        if r["recall_number"] not in seen:
+            seen.add(r["recall_number"])
+            uniq.append(r)
+    if len(uniq) != len(valid):
+        print(f"WARNING: {len(valid) - len(uniq)} duplicate recall_number answer(s) dropped.")
+    valid = uniq
     with psycopg2.connect(config.DATABASE_URL) as conn, conn.cursor() as cur:
         cur.execute(DDL)
         cur.execute("TRUNCATE dw.recall_llm")

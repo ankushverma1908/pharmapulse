@@ -1,4 +1,4 @@
-# PharmaPulse results log
+﻿# PharmaPulse results log
 
 Every number below came from the author's own runs (pasted terminal output). `[CONFIRM ...]` marks anything not yet verified.
 Do not put any number in the README, dashboard, write-up or CV that is not in this file.
@@ -61,4 +61,25 @@ Provisional recommendation: v2 (tied accuracy, better per-class balance, about $
 ## Open items
 - [CONFIRM] Did the author type every column-E ingredient entry personally? Until confirmed, ingredient accuracy is NOT reported anywhere.
 - [CONFIRM] Author agrees with the error grouping in docs/phase4_error_analysis.md.
-- Full run over all 18,166 recalls: not started (Phase 5).
+## Full run (Phase 5): gemini-3.1-flash-lite, prompt v2 (frozen), Gemini Batch API
+Every number is from the author's own terminal output. [CONFIRM ...] marks anything not yet verified.
+| Item | Value |
+|---|---|
+| Batch probe (20 labelled recalls) | 20/20 valid JSON; same category as the live (non-batch) answers on 20/20; cost $0.0028 |
+| Records answered | 18,166 of 18,166, all valid JSON |
+| Tokens | prompt 16,496,010; output 648,032; thinking 0 |
+| Batch list-price cost (50% of standard) | $2.548 = $0.140 per 1,000 valid records. Computed from tokens x config/llm_pricing.json (a June 2026 price page); NOT the bill. [CONFIRM actual spend from the AI Studio Spend page] |
+| Billing | Paid tier 1; prepaid credit bought by UPI (account minimum Rs 1,000); auto-reload off. [CONFIRM remaining balance] |
+| Loaded into PostgreSQL (dw.recall_llm) | 18,165 answers. One recall has a BLANK recall_number in the FDA data (a compounded glutathione injection), so its answer could not be keyed and was skipped. |
+| Answers with no active ingredient | 1,624 (8.9% of 18,165). A random sample of 15 showed mostly homeopathic products, kits and compounded blends (about 11 of 15 clearly fit), and about 4 debatable cases. This is a reading of 15 examples, not a measured rate. |
+Predicted categories (MODEL OUTPUT, not the true mix; the Phase 4 evaluation showed the model over-predicts contamination and under-predicts other):
+sterility 6,654 (36.6%); contamination 4,780 (26.3%); potency_dissolution 2,147 (11.8%); manufacturing_process 2,015 (11.1%); labeling_packaging 1,678 (9.2%); other 891 (4.9%).
+### Ingredient extraction vs FDA's own generic names (independent answer key)
+Recalls with an official openFDA generic name AND a valid model answer: 3,276.
+- Exact match (same ingredient set; salts and dosage forms ignored): 2,829 = 86.4% (95% CI 85.1% to 87.5%)
+- Partial overlap: 143 = 4.4%; no overlap: 249 = 7.6%; model gave no ingredient: 55 = 1.7%
+- Caveat: only the ~18% of recalls the FDA could annotate are covered, so this is NOT a random sample of all recalls. Accuracy on the other ~82% (compounded drugs, supplements, kits) may be lower. Matching rules: src/pharmapulse/ingredients.py.
+- The author's own column-E labels remain unverified and are not reported.
+- [CONFIRM] error types among the 249 "no overlap" cases (data/work/phase5_ingredient_mismatches.csv).
+## Open items (updated)
+- Full run over all 18,166 recalls: DONE (above).
