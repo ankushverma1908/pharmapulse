@@ -68,7 +68,7 @@ Every number is from the author's own terminal output. [CONFIRM ...] marks anyth
 | Batch probe (20 labelled recalls) | 20/20 valid JSON; same category as the live (non-batch) answers on 20/20; cost $0.0028 |
 | Records answered | 18,166 of 18,166, all valid JSON |
 | Tokens | prompt 16,496,010; output 648,032; thinking 0 |
-| Batch list-price cost (50% of standard) | $2.548 = $0.140 per 1,000 valid records. Computed from tokens x config/llm_pricing.json (a June 2026 price page); NOT the bill. [CONFIRM actual spend from the AI Studio Spend page] |
+| Batch list-price cost (50% of standard) | $2.548 = $0.140 per 1,000 valid records. Computed from tokens x config/llm_pricing.json (a June 2026 price page); NOT the bill. Actual spend shown on the AI Studio Spend page: $2.36 (author-reported) |
 | Billing | Paid tier 1; prepaid credit bought by UPI (account minimum Rs 1,000); auto-reload off. [CONFIRM remaining balance] |
 | Loaded into PostgreSQL (dw.recall_llm) | 18,165 answers. One recall has a BLANK recall_number in the FDA data (a compounded glutathione injection), so its answer could not be keyed and was skipped. |
 | Answers with no active ingredient | 1,624 (8.9% of 18,165). A random sample of 15 showed mostly homeopathic products, kits and compounded blends (about 11 of 15 clearly fit), and about 4 debatable cases. This is a reading of 15 examples, not a measured rate. |
