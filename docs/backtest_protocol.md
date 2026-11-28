@@ -1,4 +1,4 @@
-# Backtest protocol (written and committed BEFORE any backtest was run)
+﻿# Backtest protocol (written and committed BEFORE any backtest was run)
 
 Purpose: test whether the explainable risk score ranks entities that have a recall or supply event in the following
 12 months above simple baselines. Nothing below may be changed after the first run to improve results. Anything
@@ -43,4 +43,16 @@ learned afterwards is reported as a post-hoc observation, next to these pre-decl
 - No claim of prediction beyond what the backtest shows. State the limitations: voluntary reporting, shortage history
   is incomplete because resolved shortages drop off the FDA list, entity matching is imperfect, one dataset, three
   overlapping cutoffs are not independent, and the labels are not ground truth for "risk".
-- Added later the same day: fluids, diluents and electrolyte carriers (water, sodium chloride, dextrose, lactated mixtures) are excluded from the display flags, because their signals mostly reflect co-listed products and the clinical setting (for example "water" with hereditary angioedema, "dextrose" with myelosuppression). The column `reliable_signal` was renamed `passes_guards` because no FAERS flag is "reliable". The first guarded run removed only 239 of 2,635 flagged pairs (2,396 across 46 drugs remained), so the basic criteria still flag about half of all testable pairs: counts of flagged pairs must not be presented as findings.
+
+## Addendum (2026-11-28, written AFTER the backtest and after viewing the first adverse-event screening output)
+- The FINAL drug score uses exactly the weights that were backtested (frequency, severity, recency, supply, renormalised
+  without the adverse-event term). Adverse-event screening is shown separately and is not part of the score.
+- Reasons: (1) the adverse-event component was never backtested; (2) the basic screening criteria flagged 2,635 of 4,697
+  testable drug-reaction pairs (56%) across 49 of 50 drugs, so the flag does not discriminate; (3) the strongest flags
+  came from a drug with only 307 reports whose many unrelated reaction terms each appeared in about half its reports,
+  which suggests a few very large reports rather than a population pattern.
+- The separate safety table adds two data-quality guards chosen after seeing that output (not tuned on any backtest):
+  at least 1,000 total reports, and no suspect report profile (15 or more reaction terms each in at least 25% of reports).
+- FAERS counts include reports where the drug was only a concomitant medicine; voluntary reports do not prove causation.
+- The backtest results are unaffected.
+- Added later the same day: fluids, diluents and electrolyte carriers (water, sodium chloride, dextrose, lactated mixtures) are excluded from the display flags because their signals mostly reflect co-listed products and the clinical setting (for example water with hereditary angioedema, dextrose with myelosuppression). The column reliable_signal was renamed passes_guards because no FAERS flag is reliable. The first guarded run left 2,396 flagged pairs across 46 drugs; after the fluid rule, 2,165 pairs across 41 drugs remain, so the basic criteria still flag about half of all testable pairs and counts of flagged pairs must not be presented as findings.

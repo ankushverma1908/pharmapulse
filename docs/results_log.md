@@ -59,8 +59,8 @@ Provisional recommendation: v2 (tied accuracy, better per-class balance, about $
 - Pricing file (config/llm_pricing.json) came from a page marked "Last updated 2026-06-02": re-verify before any paid run.
 
 ## Open items
-- [CONFIRM] Did the author type every column-E ingredient entry personally? Until confirmed, ingredient accuracy is NOT reported anywhere.
-- [CONFIRM] Author agrees with the error grouping in docs/phase4_error_analysis.md.
+- Column E (the author's own ingredient labels) is unverified, so accuracy against those labels is NOT reported anywhere. Ingredient extraction is evaluated only against the FDA's own generic names (Phase 5).
+- Error grouping in docs/phase4_error_analysis.md reviewed by the author.
 ## Full run (Phase 5): gemini-3.1-flash-lite, prompt v2 (frozen), Gemini Batch API
 Every number is from the author's own terminal output. [CONFIRM ...] marks anything not yet verified.
 | Item | Value |
@@ -69,7 +69,7 @@ Every number is from the author's own terminal output. [CONFIRM ...] marks anyth
 | Records answered | 18,166 of 18,166, all valid JSON |
 | Tokens | prompt 16,496,010; output 648,032; thinking 0 |
 | Batch list-price cost (50% of standard) | $2.548 = $0.140 per 1,000 valid records. Computed from tokens x config/llm_pricing.json (a June 2026 price page); NOT the bill. Actual spend shown on the AI Studio Spend page: $2.36 (author-reported) |
-| Billing | Paid tier 1; prepaid credit bought by UPI (account minimum Rs 1,000); auto-reload off. [CONFIRM remaining balance] |
+| Billing | Paid tier 1; prepaid credit bought by UPI (account minimum Rs 1,000); auto-reload off. Remaining credit on 2026-11-29: Rs YOUR_AMOUNT |
 | Loaded into PostgreSQL (dw.recall_llm) | 18,165 answers. One recall has a BLANK recall_number in the FDA data (a compounded glutathione injection), so its answer could not be keyed and was skipped. |
 | Answers with no active ingredient | 1,624 (8.9% of 18,165). A random sample of 15 showed mostly homeopathic products, kits and compounded blends (about 11 of 15 clearly fit), and about 4 debatable cases. This is a reading of 15 examples, not a measured rate. |
 Predicted categories (MODEL OUTPUT, not the true mix; the Phase 4 evaluation showed the model over-predicts contamination and under-predicts other):
@@ -80,7 +80,7 @@ Recalls with an official openFDA generic name AND a valid model answer: 3,276.
 - Partial overlap: 143 = 4.4%; no overlap: 249 = 7.6%; model gave no ingredient: 55 = 1.7%
 - Caveat: only the ~18% of recalls the FDA could annotate are covered, so this is NOT a random sample of all recalls. Accuracy on the other ~82% (compounded drugs, supplements, kits) may be lower. Matching rules: src/pharmapulse/ingredients.py.
 - The author's own column-E labels remain unverified and are not reported.
-- [CONFIRM] error types among the 249 "no overlap" cases (data/work/phase5_ingredient_mismatches.csv).
+- Error types for the remaining no-overlap cases: see the matcher v2 section below (random 25 read by the author with Claude).
 ## Open items (updated)
 - Full run over all 18,166 recalls: DONE (above).
 ## Risk score and backtest (Phase 6)
@@ -100,4 +100,4 @@ Drugs (entity = normalised ingredient; adverse-event component excluded from the
 Findings: the manufacturer score beat both baselines on AUC at all three cutoffs (interval vs baseline A above zero; no interval computed vs baseline B). The drug score did NOT beat total past recalls (baseline A): its AUC was lower at all three cutoffs, with intervals below zero; top-10 precision was similar. Supply notices were rare among positives (manufacturers 26/4/11, drugs 19/4/14 for the three cutoffs), so the outcome is mostly recalls. A high score means high recall activity, not a per-product rate or poor quality (large manufacturers have more products). Cutoffs overlap in time and are not independent.
 Safety screening after guards (first run): basic criteria 2,635 of 4,697 testable pairs (56%), 49 of 50 drugs; after the low-volume and suspect-profile guards 2,396 pairs across 46 drugs (4 drugs excluded: 1 with a single report, one with 307 reports and 61 terms at high share, benzalkonium chloride 439 reports, chlorpromazine 953 reports). Fluid/carrier exclusion added afterwards; After the fluid/carrier rule: 2,165 flagged pairs across 41 drugs remain; 9 drugs excluded in total (4 by volume or report profile, 5 fluid/carrier products: water, sodium chloride, dextrose monohydrate and two electrolyte mixtures).. Top flags mix plausible and confounded associations; counts of flagged pairs are not findings.
 ### Ingredient extraction: matcher v2 (post-hoc) next to the pre-declared v1
-Same 3,276 recalls with an official FDA generic name. Matcher v1 (pre-declared): exact 86.4% (95% CI 85.1% to 87.5%). Matcher v2 (post-hoc; written after reading 25 mismatches; handles biologic suffixes such as "-aahu", extra salt words and dosage-form words): exact 2,933 = 89.5% (95% CI 88.4% to 90.5%), partial overlap 138 = 4.2%, no overlap 150 = 4.6%, model gave no ingredient 55 = 1.7%. Report v1 as the headline and v2 only next to it. In the first 25 v1 mismatches (not a random sample; mostly 2026-27 recalls) the model looked right in about 24 by the author's reading. [CONFIRM error types in a random 25 of the remaining v2 "no overlap" cases]
+Same 3,276 recalls with an official FDA generic name. Matcher v1 (pre-declared): exact 86.4% (95% CI 85.1% to 87.5%). Matcher v2 (post-hoc; written after reading 25 mismatches; handles biologic suffixes such as "-aahu", extra salt words and dosage-form words): exact 2,933 = 89.5% (95% CI 88.4% to 90.5%), partial overlap 138 = 4.2%, no overlap 150 = 4.6%, model gave no ingredient 55 = 1.7%. Report v1 as the headline and v2 only next to it. In the first 25 v1 mismatches (not a random sample; mostly 2026-27 recalls) the model looked right in about 24 by the author's reading. Random 25 of the 150 remaining v2 no-overlap cases (seed 1), read by the author with Claude: 15 matcher artefacts (extra salt, ester or form words in the FDA name, for example SUNITINIB MALATE, DOXYCYCLINE HYCLATE, OLMESARTAN MEDOXOMIL), 3 FDA product names (cough drops, trace elements), 3 FDA spellings (PROVIDONE), 3 valid alternative names (thyroid vs levothyroxine and liothyronine, mertiatide vs betiatide, a kit chemical name vs sestamibi), and 1 possible real model error (sodium chloride vs MENOTROPINS, perhaps the kit diluent). The sample is small: 1 of 25 gives a 95 percent interval of roughly 1 to 20 percent. This is a reading, not a measurement.

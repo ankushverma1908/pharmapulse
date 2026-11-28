@@ -1,6 +1,6 @@
-# Phase 4 error analysis (prompt v2, 100 hand-labelled recalls)
+﻿# Phase 4 error analysis (prompt v2, 100 hand-labelled recalls)
 
-Grouping drafted with Claude's help from the 17 category disagreements. [CONFIRM: author agrees with the grouping]
+Grouping drafted with Claude's help from the 17 category disagreements. Author reviewed the grouping and agrees.
 No label was changed to match the model. All counts come from the author's `evaluate.py` run.
 
 | Pattern | Records | Author label -> model label | Type |
