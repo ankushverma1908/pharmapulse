@@ -83,3 +83,19 @@ Recalls with an official openFDA generic name AND a valid model answer: 3,276.
 - [CONFIRM] error types among the 249 "no overlap" cases (data/work/phase5_ingredient_mismatches.csv).
 ## Open items (updated)
 - Full run over all 18,166 recalls: DONE (above).
+## Risk score and backtest (Phase 6)
+Protocol committed before running (docs/backtest_protocol.md, commit 9f8dab0). Weights fixed in advance, never tuned. Numbers from scripts/backtest.py (reports/phase6_backtest.md). Outcome = at least one recall or shortage/discontinuation notice in the next 12 months; ties broken at random.
+Manufacturers (candidates = manufacturers with at least one prior recall):
+| Cutoff | Candidates | Positives (base rate) | Top-10 precision: score / baseline A / baseline B | AUC: score / A / B | AUC(score) - AUC(A), 95% bootstrap CI |
+|---|---|---|---|---|---|
+| 2023-01-01 | 1,179 | 112 (9.5%) | 1.00 / 0.20 / 0.20 | 0.816 / 0.720 / 0.727 | +0.096 (+0.045 to +0.155) |
+| 2024-01-01 | 1,257 | 95 (7.6%) | 0.90 / 0.10 / 0.30 | 0.824 / 0.670 / 0.748 | +0.153 (+0.098 to +0.212) |
+| 2025-01-01 | 1,335 | 107 (8.0%) | 0.90 / 0.30 / 0.50 | 0.843 / 0.752 / 0.741 | +0.091 (+0.039 to +0.138) |
+Drugs (entity = normalised ingredient; adverse-event component excluded from the backtest):
+| Cutoff | Candidates | Positives (base rate) | Top-10 precision: score / A / B | AUC: score / A / B | AUC(score) - AUC(A), 95% bootstrap CI |
+|---|---|---|---|---|---|
+| 2023-01-01 | 3,748 | 320 (8.5%) | 0.80 / 0.95 / 0.80 | 0.769 / 0.863 / 0.706 | -0.094 (-0.122 to -0.066) |
+| 2024-01-01 | 3,857 | 242 (6.3%) | 0.85 / 0.80 / 0.70 | 0.820 / 0.865 / 0.723 | -0.046 (-0.074 to -0.018) |
+| 2025-01-01 | 3,925 | 260 (6.6%) | 0.70 / 0.70 / 0.80 | 0.780 / 0.839 / 0.664 | -0.059 (-0.089 to -0.031) |
+Findings: the manufacturer score beat both baselines on AUC at all three cutoffs (interval vs baseline A above zero; no interval computed vs baseline B). The drug score did NOT beat total past recalls (baseline A): its AUC was lower at all three cutoffs, with intervals below zero; top-10 precision was similar. Supply notices were rare among positives (manufacturers 26/4/11, drugs 19/4/14 for the three cutoffs), so the outcome is mostly recalls. A high score means high recall activity, not a per-product rate or poor quality (large manufacturers have more products). Cutoffs overlap in time and are not independent.
+Safety screening after guards (first run): basic criteria 2,635 of 4,697 testable pairs (56%), 49 of 50 drugs; after the low-volume and suspect-profile guards 2,396 pairs across 46 drugs (4 drugs excluded: 1 with a single report, one with 307 reports and 61 terms at high share, benzalkonium chloride 439 reports, chlorpromazine 953 reports). Fluid/carrier exclusion added afterwards; [CONFIRM counts after the fluid rule]. Top flags mix plausible and confounded associations; counts of flagged pairs are not findings.
